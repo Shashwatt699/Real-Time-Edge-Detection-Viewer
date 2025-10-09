@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.example.rtedge.gl.GLSurface
+import android.graphics.Bitmap
 
 class MainActivity : AppCompatActivity() {
     companion object {
@@ -70,6 +71,10 @@ class MainActivity : AppCompatActivity() {
                 val out = processFrameARGB(pixels, w, h)
                 // For now just log; GL integration comes next
                 Log.d("RTEDGE", "Processed frame via JNI: ${out.size} px (${w}x${h})")
+                // Push to GL for display
+                val gl = findViewById<GLSurface>(R.id.glSurface)
+                val outBmp = Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
+                gl.postFrame(outBmp)
             } catch (_: Throwable) {}
         }
     }
