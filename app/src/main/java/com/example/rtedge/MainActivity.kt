@@ -11,26 +11,36 @@ import android.util.Log
 import android.util.Size
 import android.view.Surface
 import android.view.TextureView
+import android.widget.Switch
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.example.rtedge.gl.GLSurface
 import android.graphics.Bitmap
+import kotlin.system.measureTimeMillis
 
 class MainActivity : AppCompatActivity() {
     companion object {
         init { System.loadLibrary("native-lib") }
     }
     private lateinit var textureView: TextureView
+    private lateinit var fpsText: TextView
+    private lateinit var toggleProcessed: Switch
     private var cameraDevice: CameraDevice? = null
     private var captureSession: CameraCaptureSession? = null
     private var backgroundThread: HandlerThread? = null
     private var backgroundHandler: Handler? = null
+    
+    private var frameCount = 0
+    private var lastFpsTime = System.currentTimeMillis()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         textureView = findViewById(R.id.textureView)
+        fpsText = findViewById(R.id.fpsText)
+        toggleProcessed = findViewById(R.id.toggleProcessed)
         textureView.surfaceTextureListener = surfaceTextureListener
         // GLSurface is declared in the layout; no additional setup needed for now
         ensurePermissions()
@@ -67,14 +77,23 @@ class MainActivity : AppCompatActivity() {
                 val h = bmp.height
                 val pixels = IntArray(w * h)
                 bmp.getPixels(pixels, 0, w, 0, 0, w, h)
-                // JNI round-trip (currently echo)
-                val out = processFrameARGB(pixels, w, h)
-                // For now just log; GL integration comes next
-                Log.d("RTEDGE", "Processed frame via JNI: ${out.size} px (${w}x${h})")
-                // Push to GL for display
+                
                 val gl = findViewById<GLSurface>(R.id.glSurface)
-                val outBmp = Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
-                gl.postFrame(outBmp)
+                
+                if (toggleProcessed.isChecked) {
+                    // JNI round-trip (currently echo)
+                    val out = processFrameARGB(pixels, w, h)
+                    Log.d("RTEDGE", "Processed frame via JNI: ${out.size} px (${w}x${h})")
+                    // Push to GL for display
+                    val outBmp = Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
+                    gl.postFrame(outBmp)
+                } else {
+                    // Show raw camera feed
+                    gl.postFrame(bmp)
+                }
+                
+                // Update FPS counter
+                updateFps()
             } catch (_: Throwable) {}
         }
     }
@@ -141,6 +160,17 @@ class MainActivity : AppCompatActivity() {
     private fun closeCamera() {
         captureSession?.close(); captureSession = null
         cameraDevice?.close(); cameraDevice = null
+    }
+
+    private fun updateFps() {
+        frameCount++
+        val now = System.currentTimeMillis()
+        if (now - lastFpsTime >= 1000) {
+            val fps = frameCount * 1000.0 / (now - lastFpsTime)
+            runOnUiThread { fpsText.text = "FPS: ${String.format("%.1f", fps)}" }
+            frameCount = 0
+            lastFpsTime = now
+        }
     }
 
     private external fun processFrameARGB(pixels: IntArray, width: Int, height: Int): IntArray
