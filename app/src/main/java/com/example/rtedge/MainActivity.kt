@@ -13,6 +13,7 @@ import android.view.TextureView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.example.rtedge.gl.GLSurface
 
 class MainActivity : AppCompatActivity() {
     companion object {
@@ -29,6 +30,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         textureView = findViewById(R.id.textureView)
         textureView.surfaceTextureListener = surfaceTextureListener
+        // GLSurface is declared in the layout; no additional setup needed for now
         ensurePermissions()
     }
 
