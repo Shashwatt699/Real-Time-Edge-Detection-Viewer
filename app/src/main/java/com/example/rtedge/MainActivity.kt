@@ -15,6 +15,9 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
+    companion object {
+        init { System.loadLibrary("native-lib") }
+    }
     private lateinit var textureView: TextureView
     private var cameraDevice: CameraDevice? = null
     private var captureSession: CameraCaptureSession? = null
@@ -28,6 +31,8 @@ class MainActivity : AppCompatActivity() {
         textureView.surfaceTextureListener = surfaceTextureListener
         ensurePermissions()
     }
+
+    private external fun stringFromJNI(): String
 
     private fun ensurePermissions() {
         val needed = arrayOf(Manifest.permission.CAMERA)
