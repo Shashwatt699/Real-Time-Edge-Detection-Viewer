@@ -1,0 +1,15 @@
+{
+  "name": "rt-edge-web-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "serve": "npx http-server -c-1 ."
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "http-server": "^14.1.1"
+  }
+}
+

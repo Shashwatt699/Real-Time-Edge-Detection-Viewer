@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Real-Time Edge Detection - Web Viewer</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; background: #0b0c10; color: #c5c6c7; }
+      header { display: flex; justify-content: space-between; align-items: baseline; }
+      .stats { font-size: 14px; color: #66fcf1; }
+      .panel { margin-top: 16px; background: #1f2833; padding: 16px; border-radius: 8px; }
+      img { max-width: 100%; height: auto; display: block; background: #000; }
+      code { color: #45a29e; }
+      a { color: #66fcf1; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Web Debug Viewer</h1>
+      <div class="stats">FPS: <span id="fps">0.0</span> • Res: <span id="resolution">-</span></div>
+    </header>
+
+    <div class="panel">
+      <h3>Processed Frame</h3>
+      <img id="frame" alt="processed frame" />
+    </div>
+
+    <div class="panel">
+      <p>This minimal viewer displays a sample processed frame (base64). Replace it with a saved output from the Android app to complete the demo bridge.</p>
+      <p>Build TypeScript: <code>cd web && npm install && npm run build</code></p>
+      <p>Serve locally: <code>npm run serve</code> then open <a href="http://127.0.0.1:8080">http://127.0.0.1:8080</a></p>
+      <script type="module" src="./dist/main.js"></script>
+    </div>
+  </body>
+  </html>
+
+
