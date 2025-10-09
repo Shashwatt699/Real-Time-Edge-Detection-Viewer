@@ -7,6 +7,7 @@ import android.hardware.camera2.*
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
+import android.util.Log
 import android.util.Size
 import android.view.Surface
 import android.view.TextureView
@@ -57,7 +58,20 @@ class MainActivity : AppCompatActivity() {
             stopBackgroundThread()
             return true
         }
-        override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {}
+        override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {
+            // Grab a small bitmap for processing to keep things light
+            try {
+                val bmp = textureView.bitmap ?: return
+                val w = bmp.width
+                val h = bmp.height
+                val pixels = IntArray(w * h)
+                bmp.getPixels(pixels, 0, w, 0, 0, w, h)
+                // JNI round-trip (currently echo)
+                val out = processFrameARGB(pixels, w, h)
+                // For now just log; GL integration comes next
+                Log.d("RTEDGE", "Processed frame via JNI: ${out.size} px (${w}x${h})")
+            } catch (_: Throwable) {}
+        }
     }
 
     private fun openCamera() {
@@ -123,6 +137,8 @@ class MainActivity : AppCompatActivity() {
         captureSession?.close(); captureSession = null
         cameraDevice?.close(); cameraDevice = null
     }
+
+    private external fun processFrameARGB(pixels: IntArray, width: Int, height: Int): IntArray
 }
 
 
